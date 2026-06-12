@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copa do Mundo 2026 - Bilheteria Oficial</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-slate-950 text-gray-100 min-h-screen flex flex-col items-center py-10">
+
+    <div class="absolute top-4 right-4">
+        <form action="{% url 'logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="text-slate-400 hover:text-red-400 font-bold py-2 px-4 border border-slate-700 hover:border-red-500 rounded-lg transition duration-200 text-sm flex items-center gap-2 shadow-lg shadow-slate-900/50 bg-slate-800 hover:bg-slate-800">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Sair
+            </button>
+        </form>
+    </div>
+    <header class="mb-10 text-center flex flex-col items-center gap-3">
+        <div class="flex items-center gap-4 bg-blue-900/40 px-6 py-3 rounded-full border border-yellow-500/30 shadow-lg backdrop-blur-sm">
+            <img src="{% static 'vendas/img/logo-copa.jpeg' %}" alt="Logo Copa 2026" class="h-16 w-16 rounded-full object-cover drop-shadow-[0_0_10px_rgba(254,223,0,0.5)]">
+            <div class="text-left">
+                <h1 class="text-3xl font-black tracking-wider text-yellow-400 drop-shadow-md m-0">BILHETERIA DA COPA</h1>
+                <p class="text-green-400 font-bold text-sm tracking-widest uppercase m-0">Rumo ao Hexa! 🇧🇷</p>
+            </div>
+        </div>
+        <p class="text-slate-400 text-sm mt-1">Campeonato de Sistemas Distribuídos — Ingressos Internacionais (USD)</p>
+    </header>
+
+    <main class="w-full max-w-4xl px-4">
+        <div class="bg-blue-950 p-6 rounded-2xl shadow-2xl border-t-4 border-green-500 border-x border-b border-blue-900">
+            <h2 class="text-2xl font-black mb-6 text-center text-white border-b border-blue-900 pb-3 uppercase tracking-wide">
+                Setores do Estádio
+            </h2>
+            
+            <div id="grid-setores" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <p class="text-center text-slate-500 col-span-3 py-8 animate-pulse">Buscando setores integrados na rede distribuída...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = '/api/setores/';
+        const COMPRA_URL = '/api/comprar/';
+
+        // Função que busca os setores da API REST e renderiza na tela com o tema novo
+        async function carregarSetores() {
+            try {
+                const response = await fetch(API_URL);
+                const setores = await response.json();
+                
+                const grid = document.getElementById('grid-setores');
+                grid.innerHTML = ''; // Limpa a tela antes de atualizar
+
+                setores.forEach(setor => {
+                    const esgotado = setor.ingressos_disponiveis <= 0;
+                    
+                    grid.innerHTML += `
+                        <div class="bg-slate-900 p-5 rounded-xl flex flex-col justify-between border-2 transition-all duration-300 hover:scale-103 hover:shadow-xl ${esgotado ? 'border-red-600/50 opacity-50' : 'border-green-600/40 hover:border-yellow-400'}">
+                            <div>
+                                <h3 class="text-xl font-extrabold text-white mb-1 tracking-wide">${setor.nome}</h3>
+                                <p class="text-2xl font-black text-yellow-400 mb-4">$ ${setor.preco}</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm text-slate-300 mb-3 font-semibold">
+                                    <span>Disponíveis:</span>
+                                    <span class="font-bold ${esgotado ? 'text-red-400' : 'text-green-400'}">${setor.ingressos_disponiveis} / ${setor.capacidade_total}</span>
+                                </div>
+                                <button 
+                                    onclick="comprarIngresso(${setor.id})"
+                                    ${esgotado ? 'disabled' : ''}
+                                    class="w-full py-2.5 px-4 rounded-lg font-black text-sm uppercase tracking-wider transition-all duration-200 
+                                    ${esgotado ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-green-500 text-slate-950 hover:bg-yellow-400 active:scale-95 cursor-pointer shadow-md shadow-green-900/3'}"
+                                >
+                                    ${esgotado ? '❌ Sold Out' : '⚽ Comprar Ticket'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error("Erro ao buscar setores:", error);
+            }
+        }
+
+        // Função que faz o POST para simular a compra concorrente
+        async function comprarIngresso(setorId) {
+            try {
+                const response = await fetch(COMPRA_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ setor_id: setorId })
+                });
+
+                const dados = await response.json();
+
+                if (response.ok) {
+                    alert(`🎟️ ${dados.mensagem}`);
+                    carregarSetores(); // Atualiza imediatamente a tela
+                } else {
+                    alert(`❌ Erro na Compra: ${dados.erro}`);
+                }
+            } catch (error) {
+                alert("Erro crítico na comunicação distribuída com o servidor.");
+            }
+        }
+
+        // Inicializa a página e define atualização automática a cada 3 segundos
+        carregarSetores();
+        setInterval(carregarSetores, 3000);
+    </script>
+</body>
+</html>

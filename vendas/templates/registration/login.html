@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Bilheteria da Copa 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-slate-900 p-8 rounded-2xl shadow-2xl border border-slate-800 w-full max-w-md">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-yellow-400 tracking-wider drop-shadow-md">LOGIN</h2>
+            <p class="text-slate-400 text-sm mt-2">Acesse para garantir seu ingresso da Copa</p>
+        </div>
+
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+            <div class="bg-red-900/30 border border-red-500 text-red-300 p-3 rounded-lg text-sm text-center">
+                Usuário ou senha incorretos. Tente novamente.
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1" for="id_username">Usuário</label>
+                <input type="text" name="username" id="id_username" required
+                       class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none text-white transition">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-slate-300 mb-1" for="id_password">Senha</label>
+                <input type="password" name="password" id="id_password" required
+                       class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:outline-none text-white transition">
+            </div>
+
+            <button type="submit" class="w-full mt-4 bg-green-600 hover:bg-green-500 text-white font-bold py-3 px-4 rounded-lg transition duration-200 shadow-lg shadow-green-900/50 uppercase tracking-wide">
+                Entrar na Bilheteria
+            </button>
+        </form>
+
+        <div class="mt-8 text-center text-slate-400 text-sm border-t border-slate-800 pt-6">
+            Não tem uma conta? <br>
+            <a href="{% url 'cadastro' %}" class="text-yellow-400 hover:text-yellow-300 font-bold transition inline-block mt-1">Cadastre-se aqui</a>
+        </div>
+    </div>
+
+</body>
+</html>

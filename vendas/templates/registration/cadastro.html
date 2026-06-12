@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Bilheteria da Copa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Magia para deixar o formulário padrão do Django bonito */
+        form p { margin-bottom: 1.25rem; }
+        form label { display: block; font-size: 0.875rem; font-weight: 500; color: #cbd5e1; margin-bottom: 0.5rem; }
+        form input { width: 100%; padding: 0.75rem 1rem; background-color: #1e293b; border: 1px solid #334155; border-radius: 0.5rem; color: white; transition: all 0.2s; }
+        form input:focus { outline: none; border-color: #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2); }
+        .helptext { font-size: 0.75rem; color: #64748b; display: block; margin-top: 0.5rem; }
+        ul.errorlist { color: #f87171; font-size: 0.875rem; margin-bottom: 0.5rem; padding-left: 0; list-style: none; }
+    </style>
+</head>
+<body class="bg-slate-950 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-slate-900 p-8 rounded-2xl shadow-2xl border border-slate-800 w-full max-w-md">
+        <div class="text-center mb-6">
+            <h2 class="text-2xl font-black text-green-500 tracking-wider drop-shadow-md uppercase">Criar Conta</h2>
+            <p class="text-slate-400 text-sm mt-1">Junte-se à torcida e garanta seu lugar</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            
+            <button type="submit" class="w-full mt-6 bg-yellow-500 hover:bg-yellow-400 text-slate-900 font-bold py-3 px-4 rounded-lg transition duration-200 shadow-lg shadow-yellow-900/30 uppercase tracking-wide">
+                Cadastrar e Entrar
+            </button>
+        </form>
+
+        <div class="mt-6 text-center text-slate-400 text-sm border-t border-slate-800 pt-6">
+            Já tem uma conta? <br>
+            <a href="{% url 'login' %}" class="text-green-400 hover:text-green-300 font-bold transition inline-block mt-1">Faça login aqui</a>
+        </div>
+    </div>
+
+</body>
+</html>
